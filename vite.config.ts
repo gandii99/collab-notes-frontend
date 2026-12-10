@@ -2,19 +2,20 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 3000,
-    // proxy: {
-    //   "/api": {
-    //     target: "http://localhost:8080",
-    //     changeOrigin: true,
-    //     secure: false,
-    //     rewrite: (path) => path.replace(/^\/api/, ""),
-    //   },
-    //   "/ws": { target: "ws://localhost:8080", ws: true, changeOrigin: true },
-    // },
+    proxy: {
+      "/api": {
+        target: "http://192.168.55.12:8080",
+        changeOrigin: true,
+      },
+      "/ws": {
+        target: "ws://192.168.55.12:8080",
+        ws: true,
+        changeOrigin: true,
+      },
+    },
   },
 });
