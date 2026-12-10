@@ -1,0 +1,29 @@
+import { Routes, Route } from "react-router-dom";
+import { HomePage } from "./pages/HomePage";
+import MainLayout from "./layouts/MainLayout";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import NotesPage from "./pages/NotesPage";
+import RequireAuth from "./components/RequireAuth";
+import { NoteEdit } from "./components/NoteEdit";
+
+function App() {
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50 w-full">
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/signin" element={<LoginPage />} />
+          <Route path="/signup" element={<RegisterPage />} />
+          <Route path="/about" element={<div className="p-4">O nas</div>} />
+          <Route element={<RequireAuth />}>
+            <Route path="/notes" element={<NotesPage />} />
+            <Route path="/notes/:noteId" element={<NoteEdit />} />
+          </Route>
+        </Route>
+      </Routes>
+    </div>
+  );
+}
+
+export default App;
