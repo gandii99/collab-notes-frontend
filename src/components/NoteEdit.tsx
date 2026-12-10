@@ -8,7 +8,7 @@ import {
 import { useGetNoteByIdQuery } from "../services/query/notes";
 import {
   useCreateShareNoteMutation,
-  useDeleteNoteMutation,
+  // useDeleteNoteMutation,
   useDeleteShareNoteMutation,
 } from "../services/mutation/notes";
 import { toastError, toastSuccess } from "../shared/toastHelpers";
@@ -23,26 +23,26 @@ export const NoteEdit: React.FC = () => {
   const queryClient = useQueryClient();
   console.log("noteId", noteId);
 
-  const { mutate: deleteNote, isPending: isDeleting } = useDeleteNoteMutation({
+  // const { mutate: deleteNote, isPending: isDeleting } = useDeleteNoteMutation({
+  //   onSuccess: () => {
+  //     toastSuccess("Notatka została usunięta.");
+  //     navigate("/notes");
+  //   },
+  //   onError: (error) => {
+  //     toastError(error, "Nie udało się usunąć notatki.");
+  //   },
+  // });
+
+  //, isPending: isDeletingShareNote
+  const { mutate: deleteShareNote } = useDeleteShareNoteMutation({
     onSuccess: () => {
-      toastSuccess("Notatka została usunięta.");
+      toastSuccess("Udostępnienie notatki zostało usunięte.");
       navigate("/notes");
     },
     onError: (error) => {
-      toastError(error, "Nie udało się usunąć notatki.");
+      toastError(error, "Nie udało się usunąć udostępnienia notatki.");
     },
   });
-
-  const { mutate: deleteShareNote, isPending: isDeletingShareNote } =
-    useDeleteShareNoteMutation({
-      onSuccess: () => {
-        toastSuccess("Udostępnienie notatki zostało usunięte.");
-        navigate("/notes");
-      },
-      onError: (error) => {
-        toastError(error, "Nie udało się usunąć udostępnienia notatki.");
-      },
-    });
 
   const { mutate: createShareNote, isPending: isSharingNote } =
     useCreateShareNoteMutation({
@@ -156,33 +156,33 @@ export const NoteEdit: React.FC = () => {
     };
   }, [noteId]);
 
-  const handleSave = () => {
-    if (!clientRef.current || !noteId) {
-      return;
-    }
-    sendNoteUpdate(clientRef.current, noteId, title, content);
-  };
+  // const handleSave = () => {
+  //   if (!clientRef.current || !noteId) {
+  //     return;
+  //   }
+  //   sendNoteUpdate(clientRef.current, noteId, title, content);
+  // };
 
-  const handleDelete = () => {
-    if (!noteId) {
-      return;
-    }
+  // const handleDelete = () => {
+  //   if (!noteId) {
+  //     return;
+  //   }
 
-    const confirmed = window.confirm(
-      `Czy na pewno chcesz usunąć notatkę "${title || "bez tytułu"}"?`,
-    );
+  //   const confirmed = window.confirm(
+  //     `Czy na pewno chcesz usunąć notatkę "${title || "bez tytułu"}"?`,
+  //   );
 
-    if (!confirmed) {
-      return;
-    }
+  //   if (!confirmed) {
+  //     return;
+  //   }
 
-    if (clientRef.current) {
-      clientRef.current.deactivate();
-      clientRef.current = null;
-    }
+  //   if (clientRef.current) {
+  //     clientRef.current.deactivate();
+  //     clientRef.current = null;
+  //   }
 
-    deleteNote(noteId);
-  };
+  //   deleteNote(noteId);
+  // };
 
   if (!noteId) return <div>Brak ID notatki...</div>;
   if (isNoteLoading) return <div>Ładowanie...</div>;
