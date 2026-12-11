@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import type { SVGProps } from "react";
 
 const SvgSettings = (
@@ -10,7 +11,8 @@ const SvgSettings = (
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
-      className="size-6"
+      className={clsx("size-5", props.className)}
+      {...props}
     >
       <path
         strokeLinecap="round"

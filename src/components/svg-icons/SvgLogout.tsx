@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import type { SVGProps } from "react";
 
 const SvgLogout = (props: SVGProps<SVGSVGElement> & { className?: string }) => {
@@ -8,7 +9,8 @@ const SvgLogout = (props: SVGProps<SVGSVGElement> & { className?: string }) => {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
-      className="size-6"
+      className={clsx("size-5", props.className)}
+      {...props}
     >
       <path
         strokeLinecap="round"
