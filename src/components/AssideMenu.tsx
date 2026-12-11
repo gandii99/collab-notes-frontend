@@ -5,7 +5,7 @@ import SvgSun from "./svg-icons/SvgSun";
 import SvgTag from "./svg-icons/SvgTag";
 import SvgHashtag from "./svg-icons/SvgHashtag";
 import SvgAdd from "./svg-icons/SvgAdd";
-import SvgLogout from "./svg-icons/SvgLogOut";
+import SvgLogout from "./svg-icons/SvgLogout";
 
 const AssideMenu = () => {
   const { user, logout } = useAuth();
