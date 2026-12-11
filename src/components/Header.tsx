@@ -3,7 +3,7 @@ import { useAuth } from "../shared/auth/useAuth";
 import clsx from "clsx";
 
 export const Header: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const isAuthenticated = !!user;
 
   console.log("Header user:", user);

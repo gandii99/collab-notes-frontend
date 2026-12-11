@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../shared/auth/useAuth";
 import SvgSettings from "./svg-icons/SvgSettings";
-import SvgLogout from "./svg-icons/SvgLogOut";
 import SvgSun from "./svg-icons/SvgSun";
 import SvgTag from "./svg-icons/SvgTag";
 import SvgHashtag from "./svg-icons/SvgHashtag";
 import SvgAdd from "./svg-icons/SvgAdd";
+import SvgLogout from "./svg-icons/SvgLogOut";
 
 const AssideMenu = () => {
   const { user, logout } = useAuth();
