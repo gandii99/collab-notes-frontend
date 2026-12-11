@@ -11,7 +11,7 @@ export const HomePage: React.FC = () => {
             Collaborate in real-time, just like Google Docs
           </p>
           <Link
-            to="/documents"
+            to="/signin"
             className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
           >
             Start Writing

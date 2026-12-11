@@ -132,7 +132,15 @@ export const RegisterPage = () => {
               className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-
+          <div className="mb-1 text-sm text-gray-600">
+            I have an account?{" "}
+            <a
+              href="/signin"
+              className="text-blue-500 font-semibold hover:underline"
+            >
+              Sign In
+            </a>
+          </div>
           <button
             type="submit"
             disabled={isLoading}
@@ -141,13 +149,6 @@ export const RegisterPage = () => {
             {isLoading ? "Registering..." : "Register"}
           </button>
         </form>
-
-        <p className="mt-4 text-center text-sm text-gray-600">
-          Masz już konto?{" "}
-          <Link to="/signin" className="text-blue-600 hover:underline">
-            Zaloguj się
-          </Link>
-        </p>
       </div>
     </div>
   );

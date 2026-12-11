@@ -36,7 +36,7 @@ export default function NotesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 flex flex-col gap-y-6">
+    <div className=" bg-gray-50 p-6 flex flex-col gap-y-6 ">
       <h1 className="text-3xl font-bold mb-8">Notatki</h1>
 
       {/* Twoje notatki */}

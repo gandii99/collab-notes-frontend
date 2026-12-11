@@ -18,7 +18,7 @@ export const LoginPage = () => {
     login({
       credentials: { email, password },
       onSuccess: () => {
-        toastSuccess("Zalogowano pomyślnie!", "/", navigation);
+        toastSuccess("Zalogowano pomyślnie!", "/notes", navigation);
         navigation(location.pathname !== "/signin" ? location.pathname : "/");
       },
       onError: (error) => {
@@ -63,7 +63,6 @@ export const LoginPage = () => {
               className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-
           <div className="mb-6">
             <label className="block text-sm font-medium mb-2">Password</label>
             <input
@@ -74,7 +73,15 @@ export const LoginPage = () => {
               className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-
+          <div className="mb-1 text-sm text-gray-600">
+            I don't have an account?{" "}
+            <a
+              href="/signup"
+              className="text-blue-500 font-semibold hover:underline"
+            >
+              Sign Up
+            </a>
+          </div>
           <button
             type="submit"
             disabled={isLoading}
