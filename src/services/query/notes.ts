@@ -24,3 +24,14 @@ export const useGetNoteByIdQuery = ({ noteId }: { noteId?: string }) => {
     refetchOnMount: "always",
   });
 };
+
+export const useGetUserTagsQuery = () => {
+  const funk = () => noteAPI.getUserTags();
+  type TypeOfFunk = UnwrappedReturnType<ReturnType<typeof funk>>;
+
+  return useQuery<TypeOfFunk, CustomError>({
+    queryKey: ["user-tags"],
+    queryFn: funk,
+    refetchOnMount: "always",
+  });
+};

@@ -2,12 +2,30 @@ import { api } from "../../shared/api/api";
 import type {
   CreateNoteRequestType,
   CreateShareNoteRequestType,
+  CreateUserTagRequestType,
   NoteType,
+  ToggleUserNoteTagRequestType,
+  UpdateUserTagRequestType,
+  UserTagType,
 } from "../../types/note";
 import type { EndpointReturnType } from "../../types/others";
 
 const createNote = async (body: CreateNoteRequestType) => {
   const { data } = await api.post<EndpointReturnType<NoteType>>(`/notes`, body);
+  return data.data;
+};
+const createUserTag = async (body: CreateUserTagRequestType) => {
+  const { data } = await api.post<EndpointReturnType<UserTagType>>(
+    `user-tags`,
+    body,
+  );
+  return data.data;
+};
+const updateUserTag = async (body: UpdateUserTagRequestType) => {
+  const { data } = await api.patch<EndpointReturnType<UserTagType>>(
+    `user-tags/${body.id}`,
+    body,
+  );
   return data.data;
 };
 
@@ -20,6 +38,11 @@ const createShareNote = async (body: CreateShareNoteRequestType) => {
 
 const getNotes = async () => {
   const { data } = await api.get<NoteType[]>(`/notes`);
+  return data;
+};
+
+const getUserTags = async () => {
+  const { data } = await api.get<UserTagType[]>(`/user-tags`);
   return data;
 };
 
@@ -42,6 +65,24 @@ const deleteShareNote = async ({
   await api.delete(`/notes/${noteId}/delete-share/${userId}`);
 };
 
+//
+const toggleUserNoteTag = async (body: ToggleUserNoteTagRequestType) => {
+  const { data } = await api.post<EndpointReturnType<void>>(
+    `/notes/${body.noteId}/tags/${body.tagId}`,
+    {},
+  );
+  return data.data;
+};
+
+const toggleFavoriteNote = async (noteId: string) => {
+  const { data } = await api.post<EndpointReturnType<void>>(
+    `/notes/${noteId}/favorite`,
+    {},
+  );
+  return data.data;
+};
+//
+
 const noteAPI = {
   createNote,
   getNotes,
@@ -49,6 +90,11 @@ const noteAPI = {
   deleteNote,
   createShareNote,
   deleteShareNote,
+  toggleUserNoteTag,
+  toggleFavoriteNote,
+  createUserTag,
+  updateUserTag,
+  getUserTags,
 };
 
 export default noteAPI;

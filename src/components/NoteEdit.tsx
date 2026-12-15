@@ -5,23 +5,31 @@ import {
   createNotesWebSocket,
   sendNoteUpdate,
 } from "../shared/api/webSocketApi";
-import { useGetNoteByIdQuery } from "../services/query/notes";
+import {
+  useGetNoteByIdQuery,
+  useGetUserTagsQuery,
+} from "../services/query/notes";
 import {
   useCreateShareNoteMutation,
   // useDeleteNoteMutation,
   useDeleteShareNoteMutation,
+  useToggleUserNoteTagMutation,
 } from "../services/mutation/notes";
 import { toastError, toastSuccess } from "../shared/toastHelpers";
 import type { Client } from "@stomp/stompjs";
 import clsx from "clsx";
-import type { NoteType } from "../types/note";
+import type { NoteType, UserTagType } from "../types/note";
 import DeleteButton from "./buttons/DeleteButton";
+import SvgTag from "./svg-icons/SvgTag";
+import ReactSelectAsync from "./ReactSelectAsync";
 
 export const NoteEdit: React.FC = () => {
   const { noteId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   console.log("noteId", noteId);
+  const [activeTagInput, setActiveTagInput] = useState(false);
+  const [searchParams, setSearchParams] = useState("");
 
   //, isPending: isDeletingShareNote
   const { mutate: deleteShareNote } = useDeleteShareNoteMutation({
@@ -34,6 +42,13 @@ export const NoteEdit: React.FC = () => {
     },
   });
 
+  const {
+    data: userTagsData,
+    isLoading: isUserTagsLoading,
+    isSuccess: isUserTagsSuccess,
+    error: userTagsError,
+  } = useGetUserTagsQuery();
+
   const { mutate: createShareNote, isPending: isSharingNote } =
     useCreateShareNoteMutation({
       onSuccess: () => {
@@ -44,6 +59,19 @@ export const NoteEdit: React.FC = () => {
         toastError(error, "Nie udało się udostępnić notatki.");
       },
     });
+
+  const {
+    mutate: toggleUserNoteTagMutation,
+    isPending: isToggleUserNoteTagMutationPending,
+  } = useToggleUserNoteTagMutation({
+    onSuccess: () => {
+      toastSuccess("Notatka została udostępniona.");
+      // navigate("/notes");
+    },
+    onError: (error) => {
+      toastError(error, "Nie udało się udostępnić notatki.");
+    },
+  });
 
   const {
     data: note,
@@ -175,7 +203,14 @@ export const NoteEdit: React.FC = () => {
   // };
 
   if (!noteId) return <div>Brak ID notatki...</div>;
-  if (isNoteLoading) return <div>Ładowanie...</div>;
+  if (isNoteLoading || isUserTagsLoading) return <div>Ładowanie...</div>;
+  if (userTagsError) {
+    return (
+      <div className="p-4 text-red-500">
+        Wystąpił błąd podczas ładowania notatki: {userTagsError?.message}
+      </div>
+    );
+  }
   if (noteError) {
     return (
       <div className="p-4 text-red-500">
@@ -261,114 +296,260 @@ export const NoteEdit: React.FC = () => {
         </div>
       </div>
       <div>
-        {/* <div className="flex gap-3 mt-4">
-          <button
-            onClick={handleSave}
-            disabled={!isConnected}
-            className="cursor-pointer save-btn bg-blue-500 text-white px-4 py-2 rounded disabled:bg-gray-400"
-          >
-            Zapisz
-          </button>
-
-          <button
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="cursor-pointer bg-red-500 text-white px-4 py-2 rounded disabled:opacity-50"
-          >
-            {isDeleting ? "Usuwanie..." : "Usuń"}
-          </button>
-        </div> */}
-
         {note?.owner && (
-          <section>
-            <div className="mt-4 flex items-center gap-4">
-              <h2 className="text-xl font-semibold py-2">Udostępnienia</h2>
-            </div>
-            <div>
-              <input
-                placeholder="Wpisz adres e-mail, aby udostępnić notatkę"
-                className="share-input border rounded p-2 mr-2"
-                type="text"
-                value={emailToShare}
-                onChange={(e) => setEmailToShare(e.target.value)}
-              />
-              <select
-                className="share-select border rounded p-2 mr-2"
-                value={permissionToShare}
-                onChange={(e) =>
-                  setPermissionToShare(e.target.value as "READ" | "WRITE")
-                }
-              >
-                <option value="READ">Czytanie</option>
-                <option value="WRITE">Zapis</option>
-              </select>
+          <>
+            <section>
+              <div className="mt-4 flex items-center gap-4">
+                <h2 className="flex items-center gap-x-2 text-xl font-semibold py-2">
+                  <SvgTag />
+                  Tags
+                </h2>
+              </div>
 
-              <button
-                onClick={() => {
-                  createShareNote({
-                    email: emailToShare,
-                    noteId: noteId,
-                    permission: permissionToShare,
-                  });
+              <ReactSelectAsync<UserTagType>
+                dataTest="filter-project"
+                // key={changeDepartment}
+                getOptionValueSelector={(value) => value.id}
+                isMulti={true}
+                label="Tags"
+                loadOptions={(inputValue, options) => {
+                  return options.filter(
+                    (option) =>
+                      (option.value.name &&
+                        option.value.name
+                          .toLowerCase()
+                          .includes(inputValue.toLowerCase())) ||
+                      false,
+                  );
                 }}
-                disabled={isSharingNote}
-                className="share-btn bg-green-500 text-white px-4 py-2 rounded disabled:bg-gray-400"
-              >
-                Dodaj
-              </button>
-            </div>
-            <div className="mt-4 ">
-              Możliwość edycji:{" "}
-              {
-                note?.sharedToUsers.filter(
-                  (user) => user.permission === "WRITE",
-                ).length
-              }
-              <div className="flex">
-                {note?.sharedToUsers
-                  .filter((user) => user.permission === "WRITE")
-                  .map((user) => (
-                    <div
-                      key={user.userId}
-                      className="border p-2 rounded mb-2 flex items-center gap-2"
-                    >
-                      <DeleteButton
-                        onClick={() =>
-                          deleteShareNote({ noteId, userId: user.userId })
-                        }
-                      />
+                options={userTagsData
+                  ?.filter(
+                    (tag) => !note.tags.map((e) => e.id).includes(tag.id),
+                  )
+                  .map((tag) => ({
+                    value: tag,
+                    label: (
+                      <span
+                        key={tag.id}
+                        className="flex justify-center items-center bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-lg h-6 cursor-pointer"
+                        style={{
+                          color: tag.textColor,
+                          backgroundColor: tag.backgroundColor,
+                          borderColor: tag.textColor,
+                        }}
+                        // onClick={async () => {
+                        //   await toggleUserNoteTagMutation({
+                        //     noteId: note.id,
+                        //     tagId: tag.id,
+                        //   });
+                        //   //                             toggleUserNoteTagMutation
+                        //   // isToggleUserNoteTagMutationPending
+                        // }}
+                      >
+                        {tag.name}
+                      </span>
+                    ),
+                  }))}
+                placeholder={
+                  <div className="flex justify-between">
+                    <div className="flex items-center text-sm">Wybierz</div>
+                  </div>
+                }
+                onChange={(selectedOption) => {
+                  if (selectedOption.length > 0) {
+                    searchParams.set(
+                      "projectsId",
+                      selectedOption.map((e) => e.value.id).join(","),
+                    );
+                  } else {
+                    searchParams.delete("projectsId");
+                  }
+                  setSearchParams(searchParams);
+                }}
+                defaultValue={(() => {
+                  if (note.tags.length > 0) {
+                    return note.tags.map((tag) => ({
+                      value: tag,
+                      label: (
+                        <span
+                          key={tag.id}
+                          className="flex justify-center items-center bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-lg h-6 cursor-pointer"
+                          style={{
+                            color: tag.textColor,
+                            backgroundColor: tag.backgroundColor,
+                            borderColor: tag.textColor,
+                          }}
+                          // onClick={async () => {
+                          //   await toggleUserNoteTagMutation({
+                          //     noteId: note.id,
+                          //     tagId: tag.id,
+                          //   });
+                          //   //                             toggleUserNoteTagMutation
+                          //   // isToggleUserNoteTagMutationPending
+                          // }}
+                        >
+                          {tag.name}
+                        </span>
+                      ),
+                    }));
+                  } else {
+                    return undefined;
+                  }
+                })()}
+              />
+              <div className="mt-9"></div>
+              <div className="w-full bg-white border rounded-xl">
+                <div
+                  className={clsx([""])}
+                  onClick={() => setActiveTagInput((e) => !e)}
+                >
+                  <div className="flex items-start justify-start gap-x-2 gapy-2 py-2 px-2 border-b w-full h-10 text-gray-400">
+                    {note.tags.length
+                      ? note.tags.map((tag) => (
+                          <span
+                            key={tag.id}
+                            className="flex justify-center items-center bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-lg h-6 cursor-pointer"
+                            style={{
+                              color: tag.textColor,
+                              backgroundColor: tag.backgroundColor,
+                              borderColor: tag.textColor,
+                            }}
+                            onClick={async () => {
+                              await toggleUserNoteTagMutation({
+                                noteId: note.id,
+                                tagId: tag.id,
+                              });
+                              //                             toggleUserNoteTagMutation
+                              // isToggleUserNoteTagMutationPending
+                            }}
+                          >
+                            {tag.name}
+                          </span>
+                        ))
+                      : "Click add tags"}
+                  </div>
 
-                      <p>{user.email}</p>
-                    </div>
-                  ))}
+                  <div className="flex items-start justify-start gap-x-2 gapy-2 pt-2 px-2 w-full h-10">
+                    {userTagsData
+                      ?.filter(
+                        (tag) => !note.tags.map((e) => e.id).includes(tag.id),
+                      )
+                      ?.map((tag) => (
+                        <span
+                          key={tag.id}
+                          className="flex justify-center items-center bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-lg h-6 cursor-pointer"
+                          style={{
+                            color: tag.textColor,
+                            backgroundColor: tag.backgroundColor,
+                            borderColor: tag.textColor,
+                          }}
+                          onClick={async () => {
+                            await toggleUserNoteTagMutation({
+                              noteId: note.id,
+                              tagId: tag.id,
+                            });
+                            //                             toggleUserNoteTagMutation
+                            // isToggleUserNoteTagMutationPending
+                          }}
+                        >
+                          {tag.name}
+                        </span>
+                      ))}
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="mt-4 ">
-              Tylko odczyt:{" "}
-              {
-                note?.sharedToUsers.filter((user) => user.permission === "READ")
-                  .length
-              }
-              <div className="flex">
-                {note?.sharedToUsers
-                  .filter((user) => user.permission === "READ")
-                  .map((user) => (
-                    <div
-                      key={user.userId}
-                      className="border p-2 rounded mb-2 flex items-center gap-2"
-                    >
-                      <DeleteButton
-                        onClick={() =>
-                          deleteShareNote({ noteId, userId: user.userId })
-                        }
-                      />
+            </section>
+            <section>
+              <div className="mt-4 flex items-center gap-4">
+                <h2 className="text-xl font-semibold py-2">Udostępnienia</h2>
+              </div>
+              <div>
+                <input
+                  placeholder="Wpisz adres e-mail, aby udostępnić notatkę"
+                  className="share-input border rounded p-2 mr-2"
+                  type="text"
+                  value={emailToShare}
+                  onChange={(e) => setEmailToShare(e.target.value)}
+                />
+                <select
+                  className="share-select border rounded p-2 mr-2"
+                  value={permissionToShare}
+                  onChange={(e) =>
+                    setPermissionToShare(e.target.value as "READ" | "WRITE")
+                  }
+                >
+                  <option value="READ">Czytanie</option>
+                  <option value="WRITE">Zapis</option>
+                </select>
 
-                      <p>{user.email}</p>
-                    </div>
-                  ))}
+                <button
+                  onClick={() => {
+                    createShareNote({
+                      email: emailToShare,
+                      noteId: noteId,
+                      permission: permissionToShare,
+                    });
+                  }}
+                  disabled={isSharingNote}
+                  className="share-btn bg-green-500 text-white px-4 py-2 rounded disabled:bg-gray-400"
+                >
+                  Dodaj
+                </button>
               </div>
-            </div>
-          </section>
+              <div className="mt-4 ">
+                Możliwość edycji:{" "}
+                {
+                  note?.sharedToUsers.filter(
+                    (user) => user.permission === "WRITE",
+                  ).length
+                }
+                <div className="flex">
+                  {note?.sharedToUsers
+                    .filter((user) => user.permission === "WRITE")
+                    .map((user) => (
+                      <div
+                        key={user.userId}
+                        className="border p-2 rounded mb-2 flex items-center gap-2"
+                      >
+                        <DeleteButton
+                          onClick={() =>
+                            deleteShareNote({ noteId, userId: user.userId })
+                          }
+                        />
+
+                        <p>{user.email}</p>
+                      </div>
+                    ))}
+                </div>
+              </div>
+              <div className="mt-4 ">
+                Tylko odczyt:{" "}
+                {
+                  note?.sharedToUsers.filter(
+                    (user) => user.permission === "READ",
+                  ).length
+                }
+                <div className="flex">
+                  {note?.sharedToUsers
+                    .filter((user) => user.permission === "READ")
+                    .map((user) => (
+                      <div
+                        key={user.userId}
+                        className="border p-2 rounded mb-2 flex items-center gap-2"
+                      >
+                        <DeleteButton
+                          onClick={() =>
+                            deleteShareNote({ noteId, userId: user.userId })
+                          }
+                        />
+
+                        <p>{user.email}</p>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </section>
+          </>
         )}
       </div>
     </div>

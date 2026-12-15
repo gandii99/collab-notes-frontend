@@ -5,6 +5,9 @@ import type { CustomError } from "../../types/others";
 import type {
   CreateNoteRequestType,
   CreateShareNoteRequestType,
+  CreateUserTagRequestType,
+  ToggleUserNoteTagRequestType,
+  UpdateUserTagRequestType,
 } from "../../types/note";
 
 export const useCreateNoteMutation = ({
@@ -120,4 +123,115 @@ export const useDeleteShareNoteMutation = ({
     },
   });
 };
-// /{noteId}/delete-share/{userId}
+
+export const useToggleUserNoteTagMutation = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess?: () => void;
+  onError?: (error: CustomError) => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: ToggleUserNoteTagRequestType) =>
+      noteAPI.toggleUserNoteTag(body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["notes"],
+      });
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    },
+    onError: (error: CustomError) => {
+      if (onError) {
+        onError(error);
+      }
+    },
+  });
+};
+
+export const useToggleFavoriteNoteMutation = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess?: () => void;
+  onError?: (error: CustomError) => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (noteId: string) => noteAPI.toggleFavoriteNote(noteId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["notes"],
+      });
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    },
+    onError: (error: CustomError) => {
+      if (onError) {
+        onError(error);
+      }
+    },
+  });
+};
+
+export const useCreateUserTagMutation = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess?: () => void;
+  onError?: (error: CustomError) => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateUserTagRequestType) => noteAPI.createUserTag(body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["user-tags"],
+      });
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    },
+    onError: (error: CustomError) => {
+      if (onError) {
+        onError(error);
+      }
+    },
+  });
+};
+export const useUpdateUserTagMutation = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess?: () => void;
+  onError?: (error: CustomError) => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: UpdateUserTagRequestType) => noteAPI.updateUserTag(body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["user-tags"],
+      });
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    },
+    onError: (error: CustomError) => {
+      if (onError) {
+        onError(error);
+      }
+    },
+  });
+};

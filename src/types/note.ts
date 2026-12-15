@@ -20,11 +20,24 @@ export interface NoteType {
     email: string;
     permission: PermissionType;
   }[];
+  favorite: boolean;
+  tags: UserTagType[];
 }
 
 export interface CreateNoteRequestType {
   title: string;
   content: string;
+}
+export interface CreateUserTagRequestType {
+  name: string;
+  textColor: string;
+  backgroundColor: string;
+}
+export interface UpdateUserTagRequestType {
+  id: string;
+  name: string;
+  textColor: string;
+  backgroundColor: string;
 }
 
 export interface CreateShareNoteRequestType {
@@ -37,4 +50,16 @@ export interface NoteUpdateMessageType {
   patch?: string;
   content?: string;
   title?: string;
+}
+
+export interface ToggleUserNoteTagRequestType {
+  noteId: string;
+  tagId: string;
+}
+
+export interface UserTagType {
+  id: string;
+  name: string;
+  textColor: string;
+  backgroundColor: string;
 }
