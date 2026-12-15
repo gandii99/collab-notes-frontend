@@ -13,7 +13,7 @@ export default function MainLayout() {
       {isAuthenticated && <AssideMenu />}
       <section className="flex-1 flex flex-col">
         <Header />
-        <main className="flex-1 w-full p-6 bg-gray-100">
+        <main className="flex-1 w-full bg-gray-100">
           <Outlet />
         </main>
         <Footer />

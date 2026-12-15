@@ -2,11 +2,14 @@ import { useGetNotesQuery } from "../services/query/notes";
 import NoteCard from "../components/NoteCard";
 import { CreateNoteForm } from "../components/CreateNoteForm";
 import { useState } from "react";
-import MyButton from "../components/buttons/MyButton";
-import SvgAdd from "../components/svg-icons/SvgAdd";
+import SvgFavourite from "../components/svg-icons/SvgFavourite";
+import { useSearchParams } from "react-router-dom";
 
 export default function NotesPage() {
   const [isCreatingNote, setIsCreatingNote] = useState(false);
+
+  const [searchParams] = useSearchParams();
+  const searchQuery = searchParams.get("query")?.toLocaleLowerCase() || "";
 
   const {
     data: notesData,
@@ -26,33 +29,49 @@ export default function NotesPage() {
 
   const notes = notesData || [];
 
-  const myNotes = notes.filter((note) => note.owner);
-  const sharedNotesList = notes.filter((note) => !note.owner);
-  const sharedNotesReadOnly = sharedNotesList.filter(
-    (note) => note.permission === "READ",
-  );
-  const sharedNotesEditable = sharedNotesList.filter(
-    (note) => note.permission === "WRITE",
-  );
+  const myNotes = notes
+    .filter((note) => note.owner)
+    .filter(
+      (note) =>
+        note.content.toLocaleLowerCase().includes(searchQuery) ||
+        note.title.toLocaleLowerCase().includes(searchQuery),
+    );
+  const sharedNotesList = notes
+    .filter((note) => !note.owner)
+    .filter(
+      (note) =>
+        note.content.toLocaleLowerCase().includes(searchQuery) ||
+        note.title.toLocaleLowerCase().includes(searchQuery),
+    );
+  const sharedNotesReadOnly = sharedNotesList
+    .filter((note) => note.permission === "READ")
+    .filter(
+      (note) =>
+        note.content.toLocaleLowerCase().includes(searchQuery) ||
+        note.title.toLocaleLowerCase().includes(searchQuery),
+    );
+  const sharedNotesEditable = sharedNotesList
+    .filter((note) => note.permission === "WRITE")
+    .filter(
+      (note) =>
+        note.content.toLocaleLowerCase().includes(searchQuery) ||
+        note.title.toLocaleLowerCase().includes(searchQuery),
+    );
 
   return (
-    <div className=" bg-gray-50 p-6 flex flex-col gap-y-6 ">
-      <h1 className="text-3xl font-bold mb-8">Notatki</h1>
-
-      {/* Twoje notatki */}
+    <div className=" bg-gray-50 px-12 py-6 flex flex-col gap-y-6 ">
+      {/* <h1 className="text-3xl font-bold mb-8">Notatki</h1> */}
+      xxx
+      <input type="color" onChange={(e) => console.log(e.target.value)} />
+      xxx
       <section>
         <div className="flex gap-x-2 items-center mb-4">
-          <h2 className="text-2xl font-semibold">Twoje notatki</h2>
-
-          <MyButton
-            className="cursor-pointer"
-            size="svg"
-            onClick={() => {
-              setIsCreatingNote((prev) => !prev);
-            }}
-          >
-            <SvgAdd className="w-6 h-6" />
-          </MyButton>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="flex items-center gap-x-2 border border-gray-200 rounded-2xl py-1 px-3 text-base text-gray-600 font-semibold bg-gray-100">
+            <SvgFavourite /> PINNED{" "}
+            <p className="text-gray-400 text-sm font-normal">(4)</p>
+          </div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
         </div>
         {isCreatingNote && (
           <div className="mb-8">
@@ -67,10 +86,39 @@ export default function NotesPage() {
           )}
         </div>
       </section>
-
+      {/* Twoje notatki */}
+      <section>
+        <div className="flex gap-x-2 items-center mb-4">
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="flex items-center gap-x-2 border border-gray-200 rounded-2xl py-1 px-3 text-base text-gray-600 font-semibold bg-gray-100">
+            ALL NOTES
+            <p className="text-gray-400 text-sm font-normal">(4)</p>
+          </div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+        </div>
+        {isCreatingNote && (
+          <div className="mb-8">
+            <CreateNoteForm setIsCreatingNote={setIsCreatingNote} />
+          </div>
+        )}
+        <div className="flex flex-wrap gap-4">
+          {myNotes.length > 0 ? (
+            myNotes.map((note) => <NoteCard key={note.id} note={note} />)
+          ) : (
+            <p className="text-gray-500">Brak twoich notatek</p>
+          )}
+        </div>
+      </section>
       {/* Udostępnione notatki */}
       <section className="flex flex-col gap-y-4">
-        <h2 className="text-2xl font-semibold ">Udostępnione notatki</h2>
+        <div className="flex gap-x-2 items-center mb-4">
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="flex items-center gap-x-2 border border-gray-200 rounded-2xl py-1 px-3 text-base text-gray-600 font-semibold bg-gray-100">
+            SHARED NOTES
+            <p className="text-gray-400 text-sm font-normal">(4)</p>
+          </div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+        </div>
         <section>
           <h3 className="text-lg font-medium text-gray-500">
             Tylko do odczytu

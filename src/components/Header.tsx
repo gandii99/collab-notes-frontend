@@ -1,10 +1,12 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../shared/auth/useAuth";
 import clsx from "clsx";
 
 export const Header: React.FC = () => {
   const { user } = useAuth();
   const isAuthenticated = !!user;
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   console.log("Header user:", user);
 
@@ -37,6 +39,14 @@ export const Header: React.FC = () => {
           type="text"
           placeholder="Search notes..."
           className="px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 w-[550px]"
+          value={searchParams.get("query") || ""}
+          onChange={(e) => {
+            const query = e.target.value;
+            setSearchParams((prev) => {
+              prev.set("query", query);
+              return prev;
+            });
+          }}
         />
       )}
     </div>

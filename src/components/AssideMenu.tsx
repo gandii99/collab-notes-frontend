@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../shared/auth/useAuth";
 import SvgSettings from "./svg-icons/SvgSettings";
 import SvgSun from "./svg-icons/SvgSun";
@@ -6,6 +6,8 @@ import SvgTag from "./svg-icons/SvgTag";
 import SvgHashtag from "./svg-icons/SvgHashtag";
 import SvgAdd from "./svg-icons/SvgAdd";
 import SvgLogout from "./svg-icons/SvgLogout";
+import SvgNotes from "./svg-icons/SvgNotes";
+import SvgTrash from "./svg-icons/SvgTrash";
 
 const AssideMenu = () => {
   const { user, logout } = useAuth();
@@ -20,20 +22,26 @@ const AssideMenu = () => {
       </div>
 
       <ul className="flex flex-col space-y-2 p-4 border-t border-gray-600 ">
-        <li className="flex justify-start items-center gap-4 hover:bg-gray-700 p-2 rounded cursor-pointer border-1 border-dashed rounded-xl">
-          <SvgAdd className="h-5 w-5 ml-2" />
-          <div> New Note</div>
-        </li>
+        <NavLink to="notes/create">
+          <li className="flex justify-start items-center gap-4 hover:bg-gray-700 p-2 rounded cursor-pointer border-1 border-dashed rounded-xl">
+            <SvgAdd className="h-5 w-5 ml-2" />
+            <div> New Note</div>
+          </li>
+        </NavLink>
         {isAuthenticated && (
           <Link to="/notes" className="">
-            <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">
+            <li className="hover:bg-gray-700 p-2 rounded cursor-pointer flex items-center gap-2">
               {/*  */}
-              All Notes
+              <SvgNotes /> All Notes
               {/*  */}
             </li>
           </Link>
         )}
-        <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">Trash</li>
+        <li className="hover:bg-gray-700 p-2 rounded cursor-pointer flex items-center gap-2">
+          {" "}
+          <SvgTrash />
+          Trash
+        </li>
       </ul>
 
       <ul className="flex flex-col space-y-2 p-4 border-t border-gray-600 flex-grow">

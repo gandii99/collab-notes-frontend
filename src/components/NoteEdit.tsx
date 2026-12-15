@@ -23,16 +23,6 @@ export const NoteEdit: React.FC = () => {
   const queryClient = useQueryClient();
   console.log("noteId", noteId);
 
-  // const { mutate: deleteNote, isPending: isDeleting } = useDeleteNoteMutation({
-  //   onSuccess: () => {
-  //     toastSuccess("Notatka została usunięta.");
-  //     navigate("/notes");
-  //   },
-  //   onError: (error) => {
-  //     toastError(error, "Nie udało się usunąć notatki.");
-  //   },
-  // });
-
   //, isPending: isDeletingShareNote
   const { mutate: deleteShareNote } = useDeleteShareNoteMutation({
     onSuccess: () => {
@@ -195,9 +185,9 @@ export const NoteEdit: React.FC = () => {
   }
 
   return (
-    <div className="note-edit flex justify-start gap-10">
+    <div className="note-edit flex justify-start gap-10 px-8 py-6">
       <div>
-        <div className="note-edit-header flex items-center justify-between mb-4">
+        {/* <div className="note-edit-header flex items-center justify-between mb-4">
           <div>
             <button
               onClick={() => navigate(-1)}
@@ -219,7 +209,7 @@ export const NoteEdit: React.FC = () => {
               {isConnected ? "Połączono" : "Rozłączono"}
             </span>
           </div>
-        </div>
+        </div> */}
         <div>
           <p className="text-gray-600">Tytuł</p>
           <input
@@ -266,7 +256,7 @@ export const NoteEdit: React.FC = () => {
               }, 400); // debounce delay
             }}
             placeholder="Treść notatki..."
-            className="note-content-textarea border bg-white rounded p-2 mt-4 w-[794.545px] h-[1123.64px] resize-none"
+            className="note-content-textarea border bg-white rounded p-2 mt-4 w-[794.545px] h-[1023.64px] resize-none"
           />
         </div>
       </div>

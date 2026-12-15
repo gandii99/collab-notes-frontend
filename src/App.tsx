@@ -6,6 +6,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import NotesPage from "./pages/NotesPage";
 import RequireAuth from "./components/RequireAuth";
 import { NoteEdit } from "./components/NoteEdit";
+import { NoteCreate } from "./components/NoteCreate";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/about" element={<div className="p-4">O nas</div>} />
           <Route element={<RequireAuth />}>
             <Route path="/notes" element={<NotesPage />} />
+            <Route path="/notes/create" element={<NoteCreate />} />
             <Route path="/notes/:noteId" element={<NoteEdit />} />
           </Route>
         </Route>
