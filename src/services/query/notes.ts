@@ -25,7 +25,11 @@ export const useGetNoteByIdQuery = ({ noteId }: { noteId?: string }) => {
   });
 };
 
-export const useGetUserTagsQuery = () => {
+export const useGetUserTagsQuery = ({
+  enabled = true,
+}: {
+  enabled?: boolean;
+} = {}) => {
   const funk = () => noteAPI.getUserTags();
   type TypeOfFunk = UnwrappedReturnType<ReturnType<typeof funk>>;
 
@@ -33,5 +37,6 @@ export const useGetUserTagsQuery = () => {
     queryKey: ["user-tags"],
     queryFn: funk,
     refetchOnMount: "always",
+    enabled: enabled,
   });
 };

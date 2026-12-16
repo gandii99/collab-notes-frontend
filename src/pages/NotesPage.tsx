@@ -4,12 +4,15 @@ import { CreateNoteForm } from "../components/CreateNoteForm";
 import { useState } from "react";
 import SvgFavourite from "../components/svg-icons/SvgFavourite";
 import { useSearchParams } from "react-router-dom";
+import useMediaQuery from "../hooks/useMediaQuery";
+import clsx from "clsx";
 
 export default function NotesPage() {
   const [isCreatingNote, setIsCreatingNote] = useState(false);
 
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("query")?.toLocaleLowerCase() || "";
+  const isMd = useMediaQuery("(min-width: 768px)");
 
   const {
     data: notesData,
@@ -68,24 +71,44 @@ export default function NotesPage() {
     );
 
   return (
-    <div className=" bg-gray-50 px-12 py-6 flex flex-col gap-y-6 ">
+    <div className=" bg-gray-50 px-2 md:px-8 lg:px-12 py-2 md:py-6 flex flex-col gap-y-6 ">
+      <div className="flex justify-center">
+        <input
+          type="text"
+          placeholder="Search notes..."
+          className="px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-1/2"
+          value={searchParams.get("query") || ""}
+          onChange={(e) => {
+            const query = e.target.value;
+            setSearchParams((prev) => {
+              prev.set("query", query);
+              return prev;
+            });
+          }}
+        />
+      </div>
       <section>
         <div className="flex gap-x-2 items-center mb-4">
-          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 grow"></div>
           <div className="flex items-center gap-x-2 border border-gray-200 rounded-2xl py-1 px-3 text-base text-gray-600 font-semibold bg-gray-100">
             <SvgFavourite /> PINNED{" "}
             <p className="text-gray-400 text-sm font-normal">
               ({pinnedNotes.length})
             </p>
           </div>
-          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 grow"></div>
         </div>
         {isCreatingNote && (
           <div className="mb-8">
             <CreateNoteForm setIsCreatingNote={setIsCreatingNote} />
           </div>
         )}
-        <div className="flex flex-wrap gap-4">
+        <div
+          className={clsx([
+            "flex flex-wrap gap-4",
+            isMd ? "" : "justify-center",
+          ])}
+        >
           {pinnedNotes.length > 0 ? (
             pinnedNotes.map((note) => <NoteCard key={note.id} note={note} />)
           ) : (
@@ -96,19 +119,26 @@ export default function NotesPage() {
       {/* Twoje notatki */}
       <section>
         <div className="flex gap-x-2 items-center mb-4">
-          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 grow"></div>
           <div className="flex items-center gap-x-2 border border-gray-200 rounded-2xl py-1 px-3 text-base text-gray-600 font-semibold bg-gray-100">
             ALL NOTES
-            <p className="text-gray-400 text-sm font-normal">(4)</p>
+            <p className="text-gray-400 text-sm font-normal">
+              ({myNotes.length})
+            </p>
           </div>
-          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 flex-grow"></div>
+          <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 grow"></div>
         </div>
         {isCreatingNote && (
           <div className="mb-8">
             <CreateNoteForm setIsCreatingNote={setIsCreatingNote} />
           </div>
         )}
-        <div className="flex flex-wrap gap-4">
+        <div
+          className={clsx([
+            "flex flex-wrap gap-4",
+            isMd ? "" : "justify-center",
+          ])}
+        >
           {myNotes.length > 0 ? (
             myNotes.map((note) => <NoteCard key={note.id} note={note} />)
           ) : (

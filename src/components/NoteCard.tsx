@@ -17,7 +17,7 @@ export const NoteCard = ({ note }: { note: NoteType }) => {
 
   return (
     <Link key={note.id} to={`/notes/${note.id}`}>
-      <div className="flex flex-col justify-between gap-y-4 bg-white h-[320px] w-[300px] rounded-2xl shadow hover:shadow-lg transition overflow-hidden py-4 px-6">
+      <div className="flex flex-col justify-between gap-y-2 bg-white min-h-80 w-75 rounded-2xl shadow hover:shadow-lg transition overflow-hidden pt-2 pb-1 px-3 md:pt-4 md:px-6">
         <div className="flex justify-between items-center">
           <h3 className="font-semibold text-lg">{note.title}</h3>
           <button
@@ -38,10 +38,10 @@ export const NoteCard = ({ note }: { note: NoteType }) => {
             />
           </button>
         </div>
-        <p className="flex-grow text-gray-600 text-md py-2">
+        <p className="grow text-gray-600 text-base py-2 overflow-hidden">
           {note.content.substring(0, 200).trim()}...
         </p>
-        <div className="flex flex-wrap gap-2 mt-2">
+        <div className="flex flex-wrap gap-2">
           {note.tags?.map((tag) => (
             <span
               key={tag.id}
@@ -56,7 +56,7 @@ export const NoteCard = ({ note }: { note: NoteType }) => {
             </span>
           ))}
         </div>
-        <p className="text-gray-400 text-xs mt-2">
+        <p className="flex justify-end text-gray-400 text-xs mt-2">
           {new Date(note.createdAt).toLocaleDateString()},{" "}
           {new Date(note.createdAt)
             .toLocaleTimeString()

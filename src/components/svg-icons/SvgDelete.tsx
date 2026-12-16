@@ -1,12 +1,16 @@
-const SvgDelete = () => {
+import clsx from "clsx";
+import type { SVGProps } from "react";
+
+const SvgDelete = (props: SVGProps<SVGSVGElement> & { className?: string }) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
-      strokeWidth={2}
+      strokeWidth={1.5}
       stroke="currentColor"
-      className="size-5"
+      className={clsx("size-5", props.className)}
+      {...props}
     >
       <path
         strokeLinecap="round"
