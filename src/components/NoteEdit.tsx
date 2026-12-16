@@ -38,6 +38,7 @@ export const NoteEdit: React.FC = () => {
     "READ",
   );
   const [isConnected, setIsConnected] = useState(false);
+  console.log("isConnected", isConnected);
 
   const clientRef = useRef<Client | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

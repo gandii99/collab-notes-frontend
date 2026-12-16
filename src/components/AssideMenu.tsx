@@ -20,7 +20,7 @@ const AssideMenuAddButton = ({
 }: {
   title: string;
   isMenuExpanded: boolean;
-  onClick?: React.MouseEventHandler<HTMLLIElement>;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
 }) => {
   return (
     <button
@@ -46,10 +46,10 @@ const AssideMenuButton = ({
 }: {
   title: string;
   isMenuExpanded: boolean;
-  svg: React.SVGProps<SVGSVGElement>;
+  svg: React.ReactNode;
   key?: string;
   count?: number;
-  onClick?: React.MouseEventHandler<HTMLLIElement>;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
 }) => {
   return (
     <button

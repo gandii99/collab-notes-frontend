@@ -9,8 +9,8 @@ import clsx from "clsx";
 
 export default function NotesPage() {
   const [isCreatingNote, setIsCreatingNote] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("query")?.toLocaleLowerCase() || "";
   const isMd = useMediaQuery("(min-width: 768px)");
 
