@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   CredentialsType,
   RegistrationType,
@@ -13,40 +13,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<UserType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    authAPI
-      .me()
-      .then((session) => {
-        setUser(session);
-        setIsLoading(false);
-      })
-      .catch(() => {
-        setIsLoading(false);
-      });
+  const refreshUser = useCallback(async () => {
+    try {
+      const currentUser = await authAPI.me();
+      setUser(currentUser);
+      return currentUser;
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void refreshUser().catch(() => setUser(null));
+  }, [refreshUser]);
 
   const login = ({
     onSuccess,
     onError,
     credentials,
   }: ResponseHandlersType & { credentials: CredentialsType }) => {
-    authAPI
-      .login(credentials)
-      .then((session) => {
-        console.log("session", session);
-        authAPI.me().then((session) => {
-          console.log("session me", session);
-          setUser(session);
-          if (onSuccess) {
-            onSuccess();
-          }
-        });
-      })
-      .catch((err) => {
+    void (async () => {
+      try {
+        await authAPI.login(credentials);
+        await refreshUser();
+        onSuccess?.();
+      } catch (err) {
         if (err instanceof Error && onError) {
           onError(err);
         }
-      });
+      }
+    })();
   };
 
   const register = ({
@@ -111,8 +107,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       logout,
       isLoading,
       changePassword,
+      refreshUser,
     }),
-    [user, isLoading],
+    [user, isLoading, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

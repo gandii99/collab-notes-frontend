@@ -19,12 +19,17 @@ const changePassword = async (password: string) => {
 };
 
 const logout = async () => {
-  return await api.delete("/auth/logout");
+  return await api.post("/auth/logout");
 };
 
 const me = async () => {
   const { data } = await api.get<UserType>("/auth/me");
   return data;
+};
+
+const startGoogleLogin = () => {
+  const backendBase = (import.meta.env.VITE_API_BASE ?? "").replace(/\/+$/, "");
+  window.location.assign(`${backendBase}/oauth2/authorization/google`);
 };
 
 export const authAPI = {
@@ -33,4 +38,5 @@ export const authAPI = {
   logout,
   me,
   changePassword,
+  startGoogleLogin,
 };

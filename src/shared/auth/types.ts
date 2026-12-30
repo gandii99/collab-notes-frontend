@@ -1,8 +1,11 @@
 export interface UserType {
-  id: string;
+  id: string | number;
   email: string;
   firstName: string;
   lastName: string;
+  googleConnected: boolean;
+  googleEmail: string | null;
+  passwordSetByUser: boolean;
 }
 
 // export interface SessionType {
@@ -38,4 +41,5 @@ export interface AuthContextType {
   ) => void;
   changePassword: (args: ResponseHandlersType & { password: string }) => void;
   logout: (args?: ResponseHandlersType) => void;
+  refreshUser: () => Promise<UserType>;
 }

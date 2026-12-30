@@ -82,6 +82,7 @@ const AssideMenu = ({
   setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const { user, logout } = useAuth();
+  console.log("user asside", user);
   const isAuthenticated = !!user;
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -221,11 +222,13 @@ const AssideMenu = ({
           svg={<SvgSun />}
           title="Light"
         />
-        <AssideMenuButton
-          isMenuExpanded={isMenuExpanded}
-          svg={<SvgSettings />}
-          title="Settings"
-        />
+        <Link to="/settings">
+          <AssideMenuButton
+            isMenuExpanded={isMenuExpanded}
+            svg={<SvgSettings />}
+            title="Settings"
+          />
+        </Link>
         <AssideMenuButton
           isMenuExpanded={isMenuExpanded}
           svg={<SvgLogout />}

@@ -2,10 +2,12 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../shared/auth/useAuth";
 
 const RequireAuth = () => {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const location = useLocation();
 
-  console.log("RequireAuth: user2 =", user);
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-screen">Loading...</div>;
+  }
 
   if (!user) {
     return <Navigate to="/signin" state={{ from: location }} replace />;

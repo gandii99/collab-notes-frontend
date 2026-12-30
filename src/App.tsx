@@ -7,6 +7,7 @@ import NotesPage from "./pages/NotesPage";
 import RequireAuth from "./components/RequireAuth";
 import { NoteEdit } from "./components/NoteEdit";
 import { NoteCreate } from "./components/NoteCreate";
+import { AccountSettingsPage } from "./pages/AccountSettingsPage";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
             <Route path="/notes" element={<NotesPage />} />
             <Route path="/notes/create" element={<NoteCreate />} />
             <Route path="/notes/:noteId" element={<NoteEdit />} />
+            <Route path="/settings" element={<AccountSettingsPage />} />
           </Route>
         </Route>
       </Routes>

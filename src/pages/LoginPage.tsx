@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "../shared/auth/useAuth";
 import { useNavigate } from "react-router-dom";
 import { toastError, toastSuccess } from "../shared/toastHelpers";
+import { GoogleLoginButton } from "../components/GoogleLoginButton";
 
 export const LoginPage = () => {
   const { isLoading, login } = useAuth();
@@ -10,7 +11,7 @@ export const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   //   const [loading, setLoading] = useState(false);
-
+  console.log("LoginPage");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -18,8 +19,8 @@ export const LoginPage = () => {
     login({
       credentials: { email, password },
       onSuccess: () => {
-        toastSuccess("Zalogowano pomyślnie!", "/notes", navigation);
-        navigation(location.pathname !== "/signin" ? location.pathname : "/");
+        toastSuccess("Zalogowano pomyślnie!");
+        navigation("/notes", { replace: true });
       },
       onError: (error) => {
         const errorMessage =
@@ -85,11 +86,17 @@ export const LoginPage = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 disabled:opacity-50"
+            className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? "Logging in..." : "Login"}
           </button>
         </form>
+        <div className="my-4 flex items-center gap-3 text-sm text-gray-500">
+          <span className="h-px flex-1 bg-gray-200" />
+          or
+          <span className="h-px flex-1 bg-gray-200" />
+        </div>
+        <GoogleLoginButton />
       </div>
     </div>
   );

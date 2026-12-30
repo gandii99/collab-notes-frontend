@@ -2,6 +2,7 @@ import React, { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../shared/auth/useAuth";
 import { toastError, toastSuccess } from "../shared/toastHelpers";
+import { GoogleLoginButton } from "../components/GoogleLoginButton";
 
 const initialState = {
   firstName: "",
@@ -149,6 +150,10 @@ export const RegisterPage = () => {
             {isLoading ? "Registering..." : "Register"}
           </button>
         </form>
+        <div className="my-4 flex items-center gap-3 text-sm text-gray-500">
+          <span className="h-px flex-1 bg-gray-200" />or<span className="h-px flex-1 bg-gray-200" />
+        </div>
+        <GoogleLoginButton />
       </div>
     </div>
   );
