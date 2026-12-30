@@ -8,6 +8,8 @@ import {
   useUpdateAccountPasswordMutation,
   useUpdateAccountProfileMutation,
 } from "../services/mutation/account";
+import MyButton from "../components/buttons/MyButton";
+import SvgGoogle from "../components/svg-icons/SvgGoogle";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const axiosError = error as AxiosError<{
@@ -57,11 +59,11 @@ export const AccountSettingsPage = () => {
     const trimmedFirstName = firstName.trim();
     const trimmedLastName = lastName.trim();
     if (!trimmedFirstName || !trimmedLastName) {
-      setProfileError("Imię i nazwisko nie mogą być puste.");
+      setProfileError("First and last name cannot be empty.");
       return;
     }
     if (trimmedFirstName.length > 100 || trimmedLastName.length > 100) {
-      setProfileError("Imię i nazwisko mogą mieć maksymalnie 100 znaków.");
+      setProfileError("First and last name must be 100 characters or fewer.");
       return;
     }
 
@@ -76,9 +78,9 @@ export const AccountSettingsPage = () => {
         lastName: updatedProfile.lastName,
       });
       await refreshUser();
-      toastSuccess("Profil został zapisany.");
+      toastSuccess("Profile saved.");
     } catch (error) {
-      setProfileError(getErrorMessage(error, "Nie udało się zapisać profilu."));
+      setProfileError(getErrorMessage(error, "Could not save your profile."));
     }
   };
 
@@ -87,17 +89,19 @@ export const AccountSettingsPage = () => {
     setPasswordError("");
     const isChangingPassword = user?.passwordSetByUser ?? false;
     if (isChangingPassword && !currentPassword) {
-      setPasswordError("Wpisz aktualne hasło.");
+      setPasswordError("Enter your current password.");
       return;
     }
     if (!validatePassword(newPassword)) {
       setPasswordError(
-        "Hasło musi mieć 3–72 znaki oraz zawierać małą i wielką literę i cyfrę.",
+        "Password must be 3–72 characters and include a lowercase letter, an uppercase letter, and a number.",
       );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("Potwierdzenie hasła nie jest zgodne z nowym hasłem.");
+      setPasswordError(
+        "Password confirmation does not match the new password.",
+      );
       return;
     }
 
@@ -112,21 +116,19 @@ export const AccountSettingsPage = () => {
         newPassword: "",
         confirmPassword: "",
       });
-      toastSuccess(
-        isChangingPassword ? "Hasło zostało zmienione" : "Hasło zostało ustawione",
-      );
+      toastSuccess(isChangingPassword ? "Password changed." : "Password set.");
       try {
         await refreshUser();
       } catch {
         setPasswordError(
-          "Hasło zostało zapisane, ale nie udało się odświeżyć profilu. Odśwież stronę, aby sprawdzić aktualny stan.",
+          "Password saved, but your profile could not be refreshed. Refresh the page to check its current status.",
         );
       }
     } catch (error) {
       setPasswordError(
         getErrorMessage(
           error,
-          "Nie udało się zapisać hasła. Jeśli hasło było już ustawione, podaj jego obecne hasło i spróbuj ponownie.",
+          "Could not save your password. If you already have a password, enter it and try again.",
         ),
       );
     }
@@ -139,10 +141,10 @@ export const AccountSettingsPage = () => {
       const axiosError = error as AxiosError;
       const message =
         axiosError.response?.status === 409
-          ? "Łączenie konta Google jest już aktywne albo konto jest już połączone."
+          ? "Google account linking is already in progress, or this account is already linked."
           : getErrorMessage(
               error,
-              "Nie udało się rozpocząć łączenia konta Google.",
+              "Could not start linking your Google account.",
             );
       toastError(error instanceof Error ? error : new Error(message), message);
     }
@@ -152,13 +154,13 @@ export const AccountSettingsPage = () => {
     try {
       await googleDisconnectMutation.mutateAsync();
       await refreshUser();
-      toastSuccess("Konto Google zostało odłączone.");
+      toastSuccess("Google account disconnected.");
     } catch (error) {
       const status = (error as AxiosError).response?.status;
       const message =
         status === 409
-          ? "Nie można odłączyć Google. Ustaw najpierw hasło lokalne, jeśli konto jeszcze go nie ma."
-          : getErrorMessage(error, "Nie udało się odłączyć konta Google.");
+          ? "Google cannot be disconnected. Set a local password first if this account does not have one yet."
+          : getErrorMessage(error, "Could not disconnect your Google account.");
       toastError(error instanceof Error ? error : new Error(message), message);
     }
   };
@@ -166,7 +168,7 @@ export const AccountSettingsPage = () => {
   if (isLoading) {
     return (
       <div className="p-6" role="status">
-        Ładowanie ustawień konta…
+        Loading account settings…
       </div>
     );
   }
@@ -181,7 +183,7 @@ export const AccountSettingsPage = () => {
           Account Settings
         </h1>
         <p className="mb-4 rounded bg-red-100 p-3 text-red-700" role="alert">
-          Nie udało się załadować danych użytkownika.
+          Could not load user data.
         </p>
       </section>
     );
@@ -200,7 +202,7 @@ export const AccountSettingsPage = () => {
         onSubmit={handleProfileSubmit}
         className="space-y-4 rounded-lg bg-white p-6 shadow"
       >
-        <h2 className="text-xl font-semibold">Profil</h2>
+        <h2 className="text-xl font-semibold">Profile</h2>
         {profileError && (
           <p className="rounded bg-red-100 p-3 text-red-700" role="alert">
             {profileError}
@@ -208,7 +210,7 @@ export const AccountSettingsPage = () => {
         )}
         <p className="text-sm text-gray-600">{user.email}</p>
         <label className="block text-sm font-medium">
-          Imię
+          First name
           <input
             className="mt-1 w-full rounded border px-3 py-2"
             value={firstName}
@@ -223,7 +225,7 @@ export const AccountSettingsPage = () => {
           />
         </label>
         <label className="block text-sm font-medium">
-          Nazwisko
+          Last name
           <input
             className="mt-1 w-full rounded border px-3 py-2"
             value={lastName}
@@ -237,12 +239,14 @@ export const AccountSettingsPage = () => {
             required
           />
         </label>
-        <button
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+        <MyButton
+          type="submit"
+          kind="primary"
+          className="cursor-pointer"
           disabled={profileMutation.isPending}
         >
-          {profileMutation.isPending ? "Zapisywanie…" : "Zapisz profil"}
-        </button>
+          {profileMutation.isPending ? "Saving…" : "Save profile"}
+        </MyButton>
       </form>
 
       <form
@@ -250,7 +254,7 @@ export const AccountSettingsPage = () => {
         className="space-y-4 rounded-lg bg-white p-6 shadow"
       >
         <h2 className="text-xl font-semibold">
-          {user.passwordSetByUser ? "Zmień hasło" : "Ustaw hasło"}
+          {user.passwordSetByUser ? "Change password" : "Set password"}
         </h2>
         {passwordError && (
           <p className="rounded bg-red-100 p-3 text-red-700" role="alert">
@@ -259,7 +263,7 @@ export const AccountSettingsPage = () => {
         )}
         {user.passwordSetByUser && (
           <label className="block text-sm font-medium">
-            Aktualne hasło
+            Current password
             <input
               type="password"
               autoComplete="current-password"
@@ -276,7 +280,7 @@ export const AccountSettingsPage = () => {
           </label>
         )}
         <label className="block text-sm font-medium">
-          Nowe hasło
+          New password
           <input
             type="password"
             autoComplete="new-password"
@@ -292,7 +296,7 @@ export const AccountSettingsPage = () => {
           />
         </label>
         <label className="block text-sm font-medium">
-          Potwierdź nowe hasło
+          Confirm new password
           <input
             type="password"
             autoComplete="new-password"
@@ -307,53 +311,68 @@ export const AccountSettingsPage = () => {
             required
           />
         </label>
-        <button
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+        <MyButton
+          type="submit"
+          kind="primary"
+          className="cursor-pointer"
           disabled={passwordMutation.isPending}
         >
           {passwordMutation.isPending
-            ? "Zapisywanie…"
+            ? "Saving…"
             : user.passwordSetByUser
-              ? "Zmień hasło"
-              : "Ustaw hasło"}
-        </button>
+              ? "Change password"
+              : "Set password"}
+        </MyButton>
       </form>
 
       <section
         className="space-y-3 rounded-lg bg-white p-6 shadow"
         aria-labelledby="google-title"
       >
-        <h2 id="google-title" className="text-xl font-semibold">
-          Connected Accounts
+        <h2
+          id="google-title"
+          className="flex gap-x-4 items-center text-xl font-semibold"
+        >
+          <SvgGoogle /> Connected Accounts
         </h2>
+
         <p>
-          {user.googleConnected
-            ? "Konto Google jest połączone."
-            : "Konto Google nie jest połączone."}
+          {user.googleConnected ? (
+            <>
+              Google account is connected -{" "}
+              {user.googleEmail && (
+                <span className="text-gray-500">{user.googleEmail.trim()}</span>
+              )}
+            </>
+          ) : (
+            "Google account is not connected."
+          )}
         </p>
-        {user.googleConnected && user.googleEmail?.trim() && (
-          <p className="text-sm text-gray-600">
-            Adres e-mail Google: {user.googleEmail}
-          </p>
-        )}
+
         {user.googleConnected ? (
-          <button
+          <MyButton
             type="button"
-            className="rounded bg-red-600 px-4 py-2 text-white disabled:opacity-50"
+            kind="danger"
+            className="cursor-pointer"
             disabled={googleDisconnectMutation.isPending}
             onClick={() => void handleGoogleDisconnect()}
           >
-            {googleDisconnectMutation.isPending ? "Przetwarzanie…" : "Odłącz Google"}
-          </button>
+            {googleDisconnectMutation.isPending
+              ? "Working…"
+              : "Disconnect Google"}
+          </MyButton>
         ) : (
-          <button
+          <MyButton
             type="button"
-            className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+            kind="primary"
+            className="cursor-pointer"
             disabled={googleLinkMutation.isPending}
             onClick={() => void handleGoogleLink()}
           >
-            {googleLinkMutation.isPending ? "Przekierowywanie…" : "Połącz konto Google"}
-          </button>
+            {googleLinkMutation.isPending
+              ? "Redirecting…"
+              : "Connect Google account"}
+          </MyButton>
         )}
       </section>
     </section>
