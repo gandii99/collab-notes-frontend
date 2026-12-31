@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { HomePage } from "./pages/HomePage";
 import MainLayout from "./layouts/MainLayout";
@@ -6,8 +7,8 @@ import { RegisterPage } from "./pages/RegisterPage";
 import NotesPage from "./pages/NotesPage";
 import RequireAuth from "./components/RequireAuth";
 import { NoteEdit } from "./components/NoteEdit";
-import { NoteCreate } from "./components/NoteCreate";
 import { AccountSettingsPage } from "./pages/AccountSettingsPage";
+import { NoteCreate } from "./components/NoteCreate";
 
 function App() {
   return (
@@ -20,7 +21,16 @@ function App() {
           <Route path="/about" element={<div className="p-4">O nas</div>} />
           <Route element={<RequireAuth />}>
             <Route path="/notes" element={<NotesPage />} />
-            <Route path="/notes/create" element={<NoteCreate />} />
+            <Route
+              path="/notes/create"
+              element={
+                <Suspense
+                  fallback={<div className="p-6">Loading note editor…</div>}
+                >
+                  <NoteCreate />
+                </Suspense>
+              }
+            />
             <Route path="/notes/:noteId" element={<NoteEdit />} />
             <Route path="/settings" element={<AccountSettingsPage />} />
           </Route>

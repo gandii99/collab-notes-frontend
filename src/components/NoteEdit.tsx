@@ -24,50 +24,64 @@ import type { NoteType } from "../types/note";
 
 import DeleteButton from "./buttons/DeleteButton";
 import SvgTag from "./svg-icons/SvgTag";
+import { NoteEditor } from "./NoteEditor";
 
 export const NoteEdit: React.FC = () => {
   const { noteId } = useParams();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [searchPhraseTags, setSearchPhraseTags] = useState("");
-  const [emailToShare, setEmailToShare] = useState("");
-  const [permissionToShare, setPermissionToShare] = useState<"READ" | "WRITE">(
-    "READ",
-  );
-  const [isConnected, setIsConnected] = useState(false);
-  console.log("isConnected", isConnected);
-
-  const clientRef = useRef<Client | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const initializedRef = useRef(false);
-
   const {
     data: note,
     isLoading: isNoteLoading,
     error: noteError,
   } = useGetNoteByIdQuery({ noteId });
 
+  if (!noteId) {
+    return <div>Brak ID notatki...</div>;
+  }
+
+  if (noteError) {
+    return (
+      <div className="p-4 text-red-500">
+        Wystąpił błąd podczas ładowania notatki: {noteError.message}
+      </div>
+    );
+  }
+
+  if (isNoteLoading) {
+    return <div>Ładowanie...</div>;
+  }
+
+  if (!note) {
+    return <div className="p-4">Nie znaleziono notatki.</div>;
+  }
+
+  return <LoadedNoteEdit key={note.id} note={note} noteId={noteId} />;
+};
+
+const LoadedNoteEdit = ({
+  note,
+  noteId,
+}: {
+  note: NoteType;
+  noteId: string;
+}) => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const [title, setTitle] = useState(note.title ?? "");
+  const [content, setContent] = useState(note.content ?? "");
+  const [searchPhraseTags, setSearchPhraseTags] = useState("");
+  const [emailToShare, setEmailToShare] = useState("");
+  const [permissionToShare, setPermissionToShare] = useState<"READ" | "WRITE">(
+    "READ",
+  );
+  const clientRef = useRef<Client | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const {
     data: userTagsData,
     isLoading: isUserTagsLoading,
     error: userTagsError,
   } = useGetUserTagsQuery();
-
-  // Initialize form when the note is loaded.
-  useEffect(() => {
-    initializedRef.current = false;
-  }, [noteId]);
-
-  useEffect(() => {
-    if (!note || initializedRef.current) return;
-
-    setTitle(note.title ?? "");
-    setContent(note.content ?? "");
-    initializedRef.current = true;
-  }, [note]);
 
   // Send note updates with debounce.
   const scheduleNoteUpdate = (nextTitle: string, nextContent: string) => {
@@ -94,59 +108,55 @@ export const NoteEdit: React.FC = () => {
   useEffect(() => {
     if (!noteId) return;
 
-    const client = createNotesWebSocket(
-      noteId,
-      (update) => {
-        const nextContent = update.patch ?? update.content;
+    const client = createNotesWebSocket(noteId, (update) => {
+      const nextContent = update.patch ?? update.content;
 
-        if (update.title !== undefined) {
-          setTitle(update.title);
-        }
+      if (update.title !== undefined) {
+        setTitle(update.title);
+      }
 
-        if (nextContent !== undefined) {
-          setContent(nextContent);
-        }
+      if (nextContent !== undefined) {
+        setContent(nextContent);
+      }
 
-        queryClient.setQueryData<NoteType | undefined>(
-          ["notes", noteId],
-          (previousNote) => {
-            if (!previousNote) return previousNote;
+      queryClient.setQueryData<NoteType | undefined>(
+        ["notes", noteId],
+        (previousNote) => {
+          if (!previousNote) return previousNote;
 
-            return {
-              ...previousNote,
-              ...(update.title !== undefined && { title: update.title }),
-              ...(nextContent !== undefined && { content: nextContent }),
-            };
-          },
-        );
+          return {
+            ...previousNote,
+            ...(update.title !== undefined && { title: update.title }),
+            ...(nextContent !== undefined && { content: nextContent }),
+          };
+        },
+      );
 
-        queryClient.setQueryData<NoteType[] | undefined>(
-          ["notes"],
-          (previousNotes) => {
-            if (!previousNotes) return previousNotes;
+      queryClient.setQueryData<NoteType[] | undefined>(
+        ["notes"],
+        (previousNotes) => {
+          if (!previousNotes) return previousNotes;
 
-            return previousNotes.map((item) =>
-              item.id === noteId
-                ? {
-                    ...item,
-                    ...(update.title !== undefined && {
-                      title: update.title,
-                    }),
-                    ...(nextContent !== undefined && {
-                      content: nextContent,
-                    }),
-                  }
-                : item,
-            );
-          },
-        );
+          return previousNotes.map((item) =>
+            item.id === noteId
+              ? {
+                  ...item,
+                  ...(update.title !== undefined && {
+                    title: update.title,
+                  }),
+                  ...(nextContent !== undefined && {
+                    content: nextContent,
+                  }),
+                }
+              : item,
+          );
+        },
+      );
 
-        queryClient.invalidateQueries({
-          queryKey: ["notes", noteId],
-        });
-      },
-      setIsConnected,
-    );
+      queryClient.invalidateQueries({
+        queryKey: ["notes", noteId],
+      });
+    });
 
     client.activate();
     clientRef.current = client;
@@ -185,25 +195,16 @@ export const NoteEdit: React.FC = () => {
     },
   });
 
-  if (!noteId) {
-    return <div>Brak ID notatki...</div>;
-  }
-
-  if (isNoteLoading || isUserTagsLoading) {
+  if (isUserTagsLoading) {
     return <div>Ładowanie...</div>;
   }
 
-  if (noteError || userTagsError) {
+  if (userTagsError) {
     return (
       <div className="p-4 text-red-500">
-        Wystąpił błąd podczas ładowania notatki:{" "}
-        {noteError?.message ?? userTagsError?.message}
+        Wystąpił błąd podczas ładowania notatki: {userTagsError.message}
       </div>
     );
-  }
-
-  if (!note) {
-    return <div className="p-4">Nie znaleziono notatki.</div>;
   }
 
   const tags = userTagsData ?? [];
@@ -263,45 +264,29 @@ export const NoteEdit: React.FC = () => {
             <div className="border-b border-gray-200 px-4 py-3 sm:px-6">
               <h1 className="text-lg font-semibold text-gray-800">Note edit</h1>
             </div>
-
-            <div className="space-y-4 p-4 sm:p-6">
-              <div className="space-y-2">
-                <label
-                  htmlFor="note-title"
-                  className="text-sm font-medium text-gray-600"
-                >
-                  Tytuł
-                </label>
-
-                <input
-                  id="note-title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="Tytuł notatki"
-                  disabled={note.permission !== "WRITE"}
-                  className="w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="note-content"
-                  className="text-sm font-medium text-gray-600"
-                >
-                  Treść
-                </label>
-
-                <textarea
-                  id="note-content"
-                  value={content}
-                  onChange={(e) => handleContentChange(e.target.value)}
-                  placeholder="Treść notatki..."
-                  disabled={note.permission !== "WRITE"}
-                  className="min-h-[60vh] w-full min-w-0 resize-y rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm leading-6 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100 sm:min-h-[75vh]"
-                />
-              </div>
-            </div>
+            <NoteEditor
+              key={note.id}
+              content={content}
+              placeholder="Start writing..."
+              editable={note.permission === "WRITE"}
+              onChange={(html) => handleContentChange(html)}
+            >
+              {/* <label
+                htmlFor="note-title"
+                className="mb-2 block text-sm font-medium text-gray-600"
+              >
+                Title
+              </label> */}
+              <input
+                type="text"
+                value={title}
+                onChange={(event) => handleTitleChange(event.target.value)}
+                disabled={note.permission !== "WRITE"}
+                placeholder="Title"
+                aria-label="Note title"
+                className="mb-8 w-full border-none bg-transparent text-3xl font-semibold tracking-tight text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0 sm:text-4xl"
+              />
+            </NoteEditor>
           </div>
         </section>
 

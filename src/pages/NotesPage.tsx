@@ -1,14 +1,11 @@
 import { useGetNotesQuery } from "../services/query/notes";
 import NoteCard from "../components/NoteCard";
-import { CreateNoteForm } from "../components/CreateNoteForm";
-import { useState } from "react";
 import SvgFavourite from "../components/svg-icons/SvgFavourite";
 import { useSearchParams } from "react-router-dom";
 import useMediaQuery from "../hooks/useMediaQuery";
 import clsx from "clsx";
 
 export default function NotesPage() {
-  const [isCreatingNote, setIsCreatingNote] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchQuery = searchParams.get("query")?.toLocaleLowerCase() || "";
@@ -98,11 +95,7 @@ export default function NotesPage() {
           </div>
           <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 grow"></div>
         </div>
-        {isCreatingNote && (
-          <div className="mb-8">
-            <CreateNoteForm setIsCreatingNote={setIsCreatingNote} />
-          </div>
-        )}
+
         <div
           className={clsx([
             "flex flex-wrap gap-4",
@@ -116,6 +109,7 @@ export default function NotesPage() {
           )}
         </div>
       </section>
+
       {/* Twoje notatki */}
       <section>
         <div className="flex gap-x-2 items-center mb-4">
@@ -128,11 +122,6 @@ export default function NotesPage() {
           </div>
           <div className="h-[2px] bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 grow"></div>
         </div>
-        {isCreatingNote && (
-          <div className="mb-8">
-            <CreateNoteForm setIsCreatingNote={setIsCreatingNote} />
-          </div>
-        )}
         <div
           className={clsx([
             "flex flex-wrap gap-4",

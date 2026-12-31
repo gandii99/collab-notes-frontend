@@ -1,1 +1,125 @@
 @import "tailwindcss";
+
+.note-editor .tiptap {
+  min-height: 720px;
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.8;
+  outline: none;
+}
+
+.note-editor .tiptap p {
+  margin: 0 0 1rem;
+}
+
+.note-editor .tiptap p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: #9ca3af;
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.note-editor .tiptap h1,
+.note-editor .tiptap h2,
+.note-editor .tiptap h3 {
+  color: #111827;
+  font-weight: 650;
+  line-height: 1.25;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.note-editor .tiptap h1 {
+  font-size: 2.25rem;
+}
+
+.note-editor .tiptap h2 {
+  font-size: 1.75rem;
+}
+
+.note-editor .tiptap h3 {
+  font-size: 1.35rem;
+}
+
+.note-editor .tiptap ul:not([data-type="taskList"]),
+.note-editor .tiptap ol {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.note-editor .tiptap ul:not([data-type="taskList"]) {
+  list-style: disc;
+}
+
+.note-editor .tiptap ol {
+  list-style: decimal;
+}
+
+.note-editor .tiptap ul[data-type="taskList"] {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.note-editor .tiptap li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.note-editor .tiptap li[data-type="taskItem"] > label {
+  margin-top: 0.35rem;
+}
+
+.note-editor .tiptap li[data-type="taskItem"] > div {
+  flex: 1;
+}
+
+.note-editor .tiptap blockquote {
+  margin: 1.5rem 0;
+  border-left: 3px solid #93c5fd;
+  padding-left: 1rem;
+  color: #4b5563;
+}
+
+.note-editor .tiptap a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.note-editor .tiptap code {
+  border-radius: 0.25rem;
+  background: #f3f4f6;
+  padding: 0.125rem 0.3rem;
+  color: #be185d;
+  font-size: 0.9em;
+}
+
+.note-editor .tiptap pre {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: #111827;
+  padding: 1rem;
+  color: #f9fafb;
+}
+
+.note-editor .tiptap pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.note-editor .tiptap mark {
+  border-radius: 0.15rem;
+  background: #fef08a;
+  padding: 0 0.1rem;
+}
+
+.note-editor .tiptap img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+  border-radius: 0.5rem;
+}
